@@ -31,7 +31,7 @@
 
 \raggedbottom
 \begin{document}
-\hyphenation{EasyOCR PaddleOCR Tesseract InternVL Tesseracta Tesseractem}
+\hyphenation{EasyOCR PaddleOCR Tesseract Tesseracta Tesseractem}
 \setlength{\emergencystretch}{1.5em}
 
 \title{Ocena silników OCR i~modeli wizyjno-językowych w~rozpoznawaniu tekstu polskiego na danych syntetycznych i~rzeczywistych}
@@ -52,42 +52,43 @@ wizyjno-językowe (\mbox{Qwen2.5-VL}, InternVL3 i~\mbox{DeepSeek-VL2}), model \m
 \section{Wprowadzenie}
 
 Klasyczne silniki OCR, w~których detekcja i~rozpoznawanie tekstu są osobnymi etapami, coraz częściej ustępują
-modelom wizyjno-językowym, odczytującym napisy bezpośrednio z~obrazu. Uczy się je jednak głównie na
-danych angielskich i~chińskich, podczas gdy alfabet polski zawiera dziewięć liter diakrytycznych (ą, ć, ę, ł,
-ń, ó, ś, ź, ż), odróżnianych od podstawowych form łacińskich jedynie ogonkiem, kreską lub kropką. Na przykładzie języka tureckiego wykazano, że znaki specyficzne dla
-danego alfabetu należą do głównych źródeł błędów rozpoznawania~\cite{yilmaz2026}. W~przypadku polskiego nie
-znaleziono natomiast takiego porównania, które obejmowałoby zarówno modele wizyjno-językowe, jak i~klasyczne silniki.
+modelom wizyjno-językowym, odczytującym napisy bezpośrednio z~obrazu. Te ostatnie uczy się jednak głównie na
+danych angielskich i~chińskich, a~alfabet polski ma dziewięć liter diakrytycznych (ą, ć, ę, ł, ń, ó, ś, ź, ż),
+które od liter łacińskich odróżnia tylko ogonek, kreska lub kropka. Na przykładzie języka tureckiego wykazano,
+że znaki specyficzne dla danego alfabetu należą do głównych źródeł błędów rozpoznawania~\cite{yilmaz2026}.
+Dla polskiego nie znaleziono porównania obu rodzajów narzędzi.
 
-Celem pracy jest sprawdzenie, jak otwarte silniki OCR i~modele wizyjno-językowe radzą sobie z~polszczyzną oraz od jakich cech
-napisu i~obrazu zależy dokładność rozpoznawania. Przygotowano do tego kontrolowany zbiór syntetyczny z~drukiem
-i~pismem odręcznym, na którym oceniono siedem rozwiązań: trzy uniwersalne modele wizyjno-językowe, \mbox{GOT-OCR2}
-zaprojektowany wyłącznie do odczytu tekstu oraz trzy klasyczne silniki OCR obsługujące język polski. Następnym krokiem było porównanie ich na 1968 skanach prawdziwych rękopisów.
-Oprócz ogólnego poziomu błędu przeanalizowano osobno pomyłki dotyczące liter diakrytycznych. Badanie odpowiada na trzy pytania: (1) które narzędzie najlepiej odczytuje
+Celem pracy jest sprawdzenie, jak otwarte silniki OCR i~modele wizyjno-językowe radzą sobie z~polszczyzną i~od
+jakich cech napisu oraz obrazu zależy ich dokładność. Siedem narzędzi (trzy uniwersalne modele
+wizyjno-językowe, przeznaczony tylko do odczytu tekstu \mbox{GOT-OCR2} i~trzy klasyczne silniki OCR z~modelem języka
+polskiego) oceniono najpierw na kontrolowanym zbiorze syntetycznym z~drukiem i~pismem odręcznym, a~potem na
+1968 skanach prawdziwych rękopisów. Osobno policzono pomyłki, w~których model źle odczytał tylko znak
+diakrytyczny. Szukano odpowiedzi na trzy pytania: (1) które narzędzie najlepiej odczytuje
 polski tekst, (2) jak na wynik wpływają diakrytyki, długość słowa, kontekst, rodzaj pisma i~zniekształcenia
 obrazu oraz (3) czy ranking systemów na danych syntetycznych jest taki sam jak na rzeczywistym piśmie
 odręcznym.
 
 %------------------------------------------------------------------------------
-\section{Przegląd literatury}
+\section{Stan wiedzy}
 
-Klasyczne otwarte silniki pracują etapami: Tesseract~\cite{smith2007} najpierw wyszukuje linie i~słowa,
-a~następnie klasyfikuje znaki, natomiast PaddleOCR~\cite{li2022ppocrv3}
-i~EasyOCR\footnote{\url{https://github.com/JaidedAI/EasyOCR}} łączą detektor obszarów tekstu z~osobną
-siecią rozpoznającą ich treść. Obsługa języka zależy w~nich od dostępnego modelu, a~zakres zwracanych liter
-wyznacza alfabet przyjęty podczas jego trenowania. \mbox{GOT-OCR2}~\cite{wei2024got} zastępuje cały ten potok jedną
-architekturą typu koder--dekoder, która przekształca obraz bezpośrednio w~ciąg znaków, choć wciąż służy
-wyłącznie do odczytu tekstu. Uniwersalne modele wizyjno-językowe, takie jak \mbox{Qwen2.5-VL}~\cite{bai2025qwen25vl},
-InternVL3~\cite{zhu2025internvl3} i~\mbox{DeepSeek-VL2}~\cite{wu2024deepseekvl2}, wykonują to samo na polecenie wyrażone
-w~języku naturalnym, przy czym jest to dla nich tylko jedno z~wielu zadań wyuczonych na dużych zbiorach obrazów
-z~opisami. Wyniki testu OCRBench~\cite{liu2024ocrbench} wskazują jednak, że najwięcej trudności sprawiają im
-materiały wielojęzyczne i~pismo odręczne.
+Tesseract~\cite{smith2007}, jeden z~najstarszych otwartych silników OCR, najpierw wyszukuje na obrazie linie
+i~słowa, a~dopiero potem rozpoznaje pojedyncze znaki. Podobnie, choć z~użyciem sieci neuronowych, działają
+PaddleOCR~\cite{li2022ppocrv3} i~EasyOCR\footnote{\url{https://github.com/JaidedAI/EasyOCR}}: jedna sieć
+wykrywa obszary tekstu, druga je odczytuje. Litery, które taki silnik może zwrócić, ustala się podczas
+trenowania, więc obsługa polskiego zależy od tego, czy istnieje dla niego model. \mbox{GOT-OCR2}~\cite{wei2024got}
+nie dzieli pracy na etapy i~zamienia obraz na tekst jednym modelem koder--dekoder, ale nadal służy tylko do
+OCR. Dla modeli wizyjno-językowych, takich jak \mbox{Qwen2.5-VL}~\cite{bai2025qwen25vl},
+\mbox{InternVL3}~\cite{zhu2025internvl3} czy \mbox{DeepSeek-VL2}~\cite{wu2024deepseekvl2}, odczyt tekstu jest
+tylko jedną z~wielu umiejętności. Test OCRBench~\cite{liu2024ocrbench} pokazał, że ze zwykłym tekstem angielskim
+radzą sobie dobrze, ale pismo odręczne i~teksty w~innych językach sprawiają im wyraźnie więcej trudności.
 
-Ręczne opisanie dużego zbioru obrazów jest kosztowne, dlatego do kontrolowanej oceny stosuje się dane
-syntetyczne. Biblioteka TRDG\footnote{\url{https://github.com/Belval/TextRecognitionDataGenerator}} tworzy je
-z~dowolnego tekstu, co pozwala porównać grupy różniące się tylko jedną cechą, a~na podobnym materiale uczono też
-narzędzie Idziaka i~in.~\cite{idziak2021} odczytujące odręczne polskie fiszki słownikowe. Sztuczne obrazy nie
-oddają jednak w~pełni zmienności pisma, dlatego ranking modeli ustalony na nich porównuje się z~wynikami
-na danych rzeczywistych, jak w~pracy Yılmaza i~in.~\cite{yilmaz2026} dla tekstu tureckiego.
+Żeby zbadać wpływ pojedynczych cech tekstu, potrzeba dużych, dokładnie opisanych zbiorów, a~ręczne ich
+przygotowanie jest drogie. Yılmaz i~in.~\cite{yilmaz2026} wygenerowali więc obrazy z~tekstem tureckim
+i~porównali na nich klasyczne silniki z~modelami wizyjno-językowymi. Kolejność modeli na obrazach
+syntetycznych była u~nich zbliżona do tej na danych rzeczywistych. Prace dotyczące polskiego skupiają się natomiast na piśmie odręcznym. Tokovarov
+i~in.~\cite{tokovarov2020} udostępnili bazę rękopisów PHCD, a~Idziak i~in.~\cite{idziak2021} opracowali system
+odczytujący odręczne fiszki \emph{Słownika języka polskiego XVII i~1. połowy XVIII wieku}, którego model
+rozpoznawania wstępnie uczono na syntetycznych obrazach polskich słów.
 
 %------------------------------------------------------------------------------
 \section{Materiał i metody}
@@ -95,17 +96,19 @@ na danych rzeczywistych, jak w~pracy Yılmaza i~in.~\cite{yilmaz2026} dla tekstu
 \textbf{Zbiór syntetyczny.} Źródłem tekstu była \emph{Lalka} Bolesława Prusa (tomy I i~II z~Wolnych
 Lektur\footnote{\url{https://wolnelektury.pl}}, domena publiczna), z~której wybrano słowa o~co najmniej trzech
 literach, występujące w~powieści przynajmniej dwukrotnie, oraz zdania liczące 4--8 słów. Obrazy o~wysokości
-64~px z~czarnym napisem na białym tle, jak u~Yılmaza i~in.~\cite{yilmaz2026}, wygenerowano w~TRDG 1.8.0
-z~użyciem 15 czcionek drukowanych i~19 odręcznych z~Google Fonts. Dla obu rodzajów pisma utworzono po 11 komórek ze 100
-obrazami (łącznie 2200, rys.~\ref{fig:examples}): słowa z~polskimi znakami i~bez nich, słowa
+64~px z~czarnym napisem na białym tle, jak u~Yılmaza i~in.~\cite{yilmaz2026}, wygenerowano w~TRDG~1.8.0\footnote{\url{https://github.com/Belval/TextRecognitionDataGenerator}}
+z~użyciem 15 czcionek drukowanych i~19 odręcznych z~Google Fonts. Dla każdego rodzaju pisma utworzono 11 grup po 100
+obrazów (łącznie 2200, rys.~\ref{fig:examples}): słowa z~polskimi znakami i~bez nich, słowa
 krótsze i~dłuższe niż 10 znaków, pojedyncze słowa i~zdania oraz pięć wersji jednego zestawu słów, czyli czystą,
 rozmytą, obróconą o~losowy kąt do $\pm16^\circ$, z~dodanym szumem gaussowskim i~wygenerowaną w~obniżonej
 rozdzielczości (40 zamiast 64~px).
 
-\textbf{Skany PHCD.} Każdy z~1968 skanów z~bazy PHCD~\cite{tokovarov2020}\footnote{\url{https://cs.pollub.pl/phcd/}}
-zawiera te same cztery pierwsze wersy \emph{Pana Tadeusza}, różnią się one więc przede wszystkim charakterem pisma. Obrazy
-w~odcieniach szarości zmniejszono do 2048~px dłuższego boku i~podawano modelom w~całości, bez dzielenia na linie. Wzorcem był tekst tych wersów znormalizowany tak samo jak odpowiedzi narzędzi, przy
-czym pomyłek popełnionych przez przepisujących nie poprawiano.
+\textbf{Skany PHCD.} Skany pochodzą z~bazy PHCD~\cite{tokovarov2020}\footnote{\url{https://cs.pollub.pl/phcd/}},
+przygotowanej na Politechnice Lubelskiej. Każdy z~1968 wykorzystanych skanów zawiera te same cztery pierwsze
+wersy \emph{Pana Tadeusza}, więc różnią się one głównie charakterem pisma. Obrazy w~odcieniach szarości
+zmniejszono do 2048~px dłuższego boku i~podawano modelom w~całości, bez dzielenia na linie. Wzorcem był tekst
+tych wersów, znormalizowany tak samo jak odpowiedzi narzędzi. Pomyłek popełnionych przez osoby przepisujące
+nie poprawiano.
 
 \begin{figure}[H]
   \centering
@@ -115,11 +118,10 @@ czym pomyłek popełnionych przez przepisujących nie poprawiano.
   \label{fig:examples}
 \end{figure}
 
-\textbf{Przebieg obliczeń.} Badanie przeprowadzono na platformie Google Colab z~kartą graficzną
-NVIDIA A100 o~40~GB pamięci. Każde z~siedmiu narzędzi uruchomiono we własnym środowisku z~ustalonymi wersjami
-pakietów i~wag. \mbox{Qwen2.5-VL} i~InternVL3 użyto w~wariantach o~7 i~8~mld parametrów, a~\mbox{DeepSeek-VL2} w~najmniejszej
-wersji tiny (1~mld aktywnych). Klasycznym silnikom wskazano język polski, a~modele wizyjno-językowe otrzymywały
-polecenie dosłownego przepisania tekstu z~obrazu. Tesseract odczytywał obrazy syntetyczne jako pojedynczą linię, a~skany jako blok
+\textbf{Przebieg obliczeń.} Obliczenia wykonano w~Google Colab na karcie NVIDIA A100 (40~GB). Każde z~siedmiu narzędzi uruchomiono w~osobnym środowisku z~ustalonymi wersjami
+pakietów i~wag. \mbox{Qwen2.5-VL} i~\mbox{InternVL3} użyto w~wariantach 7 i~8~mld parametrów, a~\mbox{DeepSeek-VL2} w~wersji
+tiny (1~mld aktywnych). Klasycznym silnikom wskazano język polski, a~modele wizyjno-językowe otrzymywały
+polecenie dosłownego przepisania tekstu. Tesseract odczytywał obrazy syntetyczne jako pojedynczą linię, a~skany jako blok
 tekstu.
 
 \textbf{Miary.} Odpowiedź modelu $p_i$ i~wzorzec $t_i$ sprowadzono do postaci NFC i~małych liter, a~interpunkcję
@@ -129,7 +131,7 @@ pozostawiono bez zmian. Podstawową miarą był współczynnik błędów znakowy
   \mathrm{CER}_i = \min\left(1,\ \frac{S_i + D_i + I_i}{|t_i|}\right),
 \end{equation}
 gdzie $S_i$, $D_i$ i~$I_i$ to liczby podstawień, usunięć i~wstawień w~minimalnym ciągu edycji. Dla zdań
-obliczono analogicznie współczynnik błędów słownych (WER). Ponadto dla każdego modelu ustalono
+w~ten sam sposób liczono współczynnik błędów słownych (WER). Dla każdego modelu policzono też
 odsetek \emph{pomyłek wyłącznie diakrytycznych}, czyli błędnych odpowiedzi $E=\{i: p_i\neq t_i\}$,
 które po usunięciu znaków diakrytycznych zgadzają się ze wzorcem:
 \begin{equation}\label{eq:diacr}
@@ -148,8 +150,8 @@ syntetycznego pisma odręcznego a~CER na skanach.
 
 \textbf{Zbiór syntetyczny.} Najdokładniej odczytywał tekst \mbox{Qwen2.5-VL} ze średnim CER 0,059, niższym niż u kolejnych w~rankingu \mbox{DeepSeek-VL2} i~InternVL3, których przedziały ufności się pokrywają
 (tab.~\ref{tab:overall}). Za nimi znalazły się klasyczne silniki, a~najsłabiej wypadł \mbox{GOT-OCR2} (0,320).
-Pismo odręczne okazało się trudniejsze od druku dla każdego narzędzia, a~największą różnicę wykazały
-Tesseract i~EasyOCR, które czysty druk rozpoznawały niemal bezbłędnie.
+Każde narzędzie gorzej czytało pismo odręczne niż druk, najbardziej Tesseract i~EasyOCR, które czysty
+druk rozpoznawały niemal bezbłędnie.
 
 \begin{table}[H]
   \caption{Wyniki na zbiorze syntetycznym: CER~\eqref{eq:cer} z~95\% przedziałem ufności, WER dla zdań
@@ -160,12 +162,13 @@ Tesseract i~EasyOCR, które czysty druk rozpoznawały niemal bezbłędnie.
 \end{table}
 
 Polskie znaki zwiększały błąd wszystkich modeli, istotnie u~sześciu z~siedmiu (rys.~\ref{fig:conditions}).
-Najwięcej traciły na nich \mbox{GOT-OCR2}, \mbox{DeepSeek-VL2}, PaddleOCR i~InternVL3, mniej \mbox{Qwen2.5-VL} i~EasyOCR,
+Najwięcej traciły na nich \mbox{GOT-OCR2}, \mbox{DeepSeek-VL2}, PaddleOCR i~\mbox{InternVL3}, mniej \mbox{Qwen2.5-VL} i~EasyOCR,
 a~w~przypadku Tesseracta różnica nie była istotna. Długie słowa nie pogarszały wyniku żadnego narzędzia,
-a~w~InternVL3, \mbox{DeepSeek-VL2} i~PaddleOCR wręcz go poprawiały. Podobnie Qwen2.5-VL, InternVL3, PaddleOCR i GOT-OCR2 odczytywały zdania dokładniej niż pojedyncze słowa, natomiast EasyOCR radził sobie z~nimi gorzej.
-Spośród zniekształceń najgroźniejsza okazała się niska rozdzielczość, która pogarszała wynik każdego
-narzędzia, zwłaszcza klasycznych silników. Rozmycie również utrudniało odczyt wszystkim modelom, a~najwięcej traciły na nim EasyOCR
-i~Tesseract. Szum i~obrót miały z~kolei znaczenie niemal wyłącznie dla Tesseracta, który na zaszumionych obrazach mylił się prawie tak często jak przy niskiej rozdzielczości.
+a~w~InternVL3, \mbox{DeepSeek-VL2} i~PaddleOCR wręcz go poprawiały. Podobnie \mbox{Qwen2.5-VL}, \mbox{InternVL3}, PaddleOCR i~\mbox{GOT-OCR2} odczytywały zdania dokładniej niż pojedyncze słowa, natomiast EasyOCR radził sobie z~nimi gorzej.
+Spośród zniekształceń najbardziej szkodziła niska rozdzielczość, która pogarszała wynik każdego
+narzędzia, zwłaszcza klasycznych silników. Rozmycie również utrudniało odczyt wszystkim modelom, a~najwięcej
+traciły na nim EasyOCR i~Tesseract. Szum i~obrót przeszkadzały właściwie tylko Tesseractowi, który na
+zaszumionych obrazach mylił się prawie tak często jak przy niskiej rozdzielczości.
 
 \begin{figure}[H]
   \centering
@@ -177,9 +180,9 @@ i~Tesseract. Szum i~obrót miały z~kolei znaczenie niemal wyłącznie dla Tesse
 
 \textbf{Skany PHCD.} Na prawdziwym piśmie odręcznym każde narzędzie myliło się częściej niż na obrazach
 syntetycznych (rys.~\ref{fig:ranking}). Najniższy błąd ponownie miał \mbox{Qwen2.5-VL} (0,103),
-a~najwyższy \mbox{GOT-OCR2} (0,795), przy czym CER klasycznych silników przekraczał 0,4. Ranking modeli na skanach okazał się
-istotnie zgodny z~ustalonym na czystych zdaniach syntetycznego pisma odręcznego ($\rho=0{,}89$,
-$p=0{,}007$, $n=7$), a~miejscami zamieniły się jedynie Tesseract, EasyOCR i~PaddleOCR.
+a~najwyższy \mbox{GOT-OCR2} (0,795), przy czym CER klasycznych silników przekraczał 0,4. Kolejność modeli na skanach była
+istotnie zgodna z~tą z~czystych zdań syntetycznego pisma odręcznego ($\rho=0{,}89$,
+$p=0{,}007$, $n=7$), a~miejscami zamieniły się tylko Tesseract, EasyOCR i~PaddleOCR.
 
 \begin{figure}[H]
   \centering
@@ -193,38 +196,39 @@ $p=0{,}007$, $n=7$), a~miejscami zamieniły się jedynie Tesseract, EasyOCR i~Pa
 \section{Dyskusja}
 
 Przewaga \mbox{Qwen2.5-VL} na obu zbiorach pokazuje, że ogólny model wizyjno-językowy może odczytywać polski tekst
-dokładniej niż narzędzia przeznaczone wyłącznie do tego zadania. Klasyczne silniki tracą dopiero przy piśmie
-odręcznym i~zniekształconym obrazie, co sugeruje, że uczono je głównie na wyraźnym druku, a~wrażliwość
-Tesseracta na szum może wynikać z~progowania obrazu przed rozpoznaniem~\cite{smith2007}. Ostatnie miejsce
-\mbox{GOT-OCR2} jest zgodne z~deklaracją autorów, że obsługuje on głównie angielski i~chiński~\cite{wei2024got}.
+dokładniej niż narzędzia przeznaczone wyłącznie do tego zadania. Klasyczne silniki tracą dopiero na
+piśmie odręcznym i~zniekształconych obrazach, prawdopodobnie dlatego, że uczono je głównie na wyraźnym druku.
+Wrażliwość Tesseracta na szum może wynikać z~progowania obrazu przed rozpoznaniem~\cite{smith2007}. Ostatnie
+miejsce \mbox{GOT-OCR2} nie zaskakuje, bo według autorów obsługuje on głównie angielski i~chiński~\cite{wei2024got}.
+Część narzędzi lepiej radziła sobie z~długimi słowami i~zdaniami niż z~krótkimi wyrazami, co sugeruje, że
+dłuższy kontekst pomaga im uzupełnić niepewne litery.
 
-Pomyłki dotyczące polskich liter mają w~poszczególnych narzędziach różny charakter. W~modelach wizyjno-językowych i~PaddleOCR od jednej
-czwartej do jednej trzeciej błędnych odpowiedzi różniło się od wzorca tylko diakrytykami (tab.~\ref{tab:overall}),
-co oznacza, że słowo odczytano poprawnie, a~pomylono jedynie ogonki, kreski lub kropki. W~PaddleOCR
-przyczyną jest zestaw znaków: model języka polskiego korzysta ze wspólnego dla alfabetów łacińskich słownika bez
-liter ń, ś, ź i~ż, dlatego zastępuje je podobnymi (,,ludnošci'' zamiast ,,ludności''). Tesseract popełniał
-takie pomyłki rzadko, a~jego pozostałe błędy obejmowały także litery bez znaków diakrytycznych.
-Mniejszy błąd części narzędzi na długich słowach i~zdaniach wskazuje z~kolei, że dłuższy kontekst pomaga
-uzupełnić niepewne litery.
+W~modelach wizyjno-językowych i~PaddleOCR od jednej czwartej do jednej trzeciej błędnych odpowiedzi różniło
+się od wzorca tylko diakrytykami (tab.~\ref{tab:overall}). Słowo było więc rozpoznane, a~pomylone zostały
+jedynie ogonki, kreski lub kropki. W~PaddleOCR wynika to z~zestawu znaków: w~użytej wersji 2.9.1 model języka
+polskiego korzysta ze wspólnego dla alfabetów łacińskich słownika, w~którym brakuje liter ń, ś, ź i~ż, dlatego
+zastępuje je podobnymi (,,ludnošci'' zamiast ,,ludności''). Tesseract popełniał takie pomyłki rzadko (3\%),
+a~jego błędy obejmowały też litery bez znaków diakrytycznych.
 
-Zgodność rankingów oznacza, że tanie dane syntetyczne pozwalają wstępnie uszeregować modele przed oceną na
-materiale rzeczywistym, podobnie jak w~badaniu Yılmaza i~in.~\cite{yilmaz2026} dla tureckiego, choć nie
-przewidują poziomu błędu, który na skanach był co najmniej dwukrotnie wyższy.
+Zgodność rankingów sugeruje, że tanie dane syntetyczne wystarczą do wstępnego uszeregowania modeli przed oceną
+na materiale rzeczywistym, podobnie jak w~badaniu Yılmaza i~in.~\cite{yilmaz2026} dla tureckiego. Nie pozwalają
+jednak przewidzieć poziomu błędu, który na skanach był co najmniej dwukrotnie wyższy.
 
 \textbf{Ograniczenia i~dalsze prace.} Obrazy syntetyczne zawierały jedną linię tekstu na białym tle, a~skany
 zawsze ten sam znany fragment, który modele wizyjno-językowe mogły poznać podczas trenowania. Rankingi objęły
 tylko siedem narzędzi, a~przy tak małej próbie korelacja Spearmana jest istotna dopiero od $\rho\approx0{,}79$,
-dlatego już kilka dodatkowych zamian sąsiednich miejsc mogłoby podważyć ich zgodność. Pominięto też rozwiązania
-zamknięte i~większe niż 8~mld parametrów, które dalsze prace mogą uwzględnić, podobnie jak tła z~teksturą papieru
-i~tekst wielowierszowy.
+dlatego już kilka dodatkowych zamian sąsiednich miejsc mogłoby podważyć ich zgodność. Pominięto też modele
+zamknięte i~większe niż 8~mld parametrów. W~dalszych pracach warto je uwzględnić, a~zbiór syntetyczny
+rozszerzyć o~tła z~teksturą papieru i~tekst w~kilku wierszach.
 
 %------------------------------------------------------------------------------
 \section{Wnioski}
 
-Najdokładniej polski tekst odczytywał \mbox{Qwen2.5-VL}, zarówno na obrazach syntetycznych, jak i~na skanach.
-Polskie znaki pogarszały wyniki prawie wszystkich narzędzi, a~spośród zniekształceń najbardziej szkodziła
-niska rozdzielczość, zwłaszcza klasycznym silnikom. Ranking ustalony na obrazach syntetycznych
-powtórzył się niemal bez zmian na prawdziwym piśmie, dlatego takie dane mogą służyć do wstępnego wyboru modelu.
+Spośród badanych otwartych narzędzi do odczytu polskiego tekstu, zarówno drukowanego, jak i~odręcznego,
+najlepiej nadaje się \mbox{Qwen2.5-VL}. Polskie znaki pogarszały wyniki prawie wszystkich narzędzi, a~klasyczne
+silniki są szczególnie wrażliwe na jakość obrazu, zwłaszcza na rozdzielczość. Przy wyborze modelu do
+własnych danych można zacząć od tańszej oceny na obrazach syntetycznych, bo kolejność modeli była na nich
+prawie taka sama jak na skanach. Poziom błędu trzeba jednak sprawdzić na prawdziwym materiale.
 
 \subsubsection*{Dostępność danych i kodu.}
 Generator odtwarzający zbiór syntetyczny z~ustalonym ziarnem, skrypty i~odpowiedzi modeli dla każdego obrazu
