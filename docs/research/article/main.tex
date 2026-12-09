@@ -44,7 +44,7 @@
 
 \begin{abstract}
 W~pracy porównano dokładność rozpoznawania tekstu polskiego przez siedem otwartych narzędzi: trzy modele
-wizyjno-językowe (\mbox{Qwen2.5-VL}, InternVL3 i~\mbox{DeepSeek-VL2}), model \mbox{GOT-OCR2} przeznaczony wyłącznie do odczytu tekstu oraz trzy klasyczne silniki OCR (PaddleOCR, Tesseract i~EasyOCR). Badanie przeprowadzono na syntetycznych obrazach druku i~pisma odręcznego, w~których kontrolowano polskie znaki, długość tekstu i~zniekształcenia, oraz na skanach odręcznie przepisanej inwokacji z~\emph{Pana Tadeusza}. Na obu zbiorach najdokładniejszy okazał się \mbox{Qwen2.5-VL}, a~polskie znaki i~niska rozdzielczość pogarszały wyniki prawie wszystkich narzędzi. Ranking na obrazach syntetycznych powtórzył się niemal bez zmian na skanach, dlatego takie dane mogą służyć do wstępnego wyboru modelu.
+wizyjno-językowe (\mbox{Qwen2.5-VL}, \mbox{InternVL3} i~\mbox{DeepSeek-VL2}), model \mbox{GOT-OCR2} przeznaczony wyłącznie do odczytu tekstu oraz trzy klasyczne silniki OCR (PaddleOCR, Tesseract i~EasyOCR). Badanie przeprowadzono na syntetycznych obrazach druku i~pisma odręcznego, w~których kontrolowano polskie znaki, długość tekstu i~zniekształcenia, oraz na skanach odręcznie przepisanej inwokacji z~\emph{Pana Tadeusza}. Na obu zbiorach najdokładniejszy okazał się \mbox{Qwen2.5-VL}, a~polskie znaki i~niska rozdzielczość pogarszały wyniki prawie wszystkich narzędzi. Ranking na obrazach syntetycznych powtórzył się niemal bez zmian na skanach, dlatego takie dane mogą służyć do wstępnego wyboru modelu.
 \keywords{OCR \and modele wizyjno-językowe \and język polski \and dane syntetyczne \and znaki diakrytyczne}
 \end{abstract}
 
@@ -130,7 +130,7 @@ pozostawiono bez zmian. Podstawową miarą był współczynnik błędów znakowy
 \begin{equation}\label{eq:cer}
   \mathrm{CER}_i = \min\left(1,\ \frac{S_i + D_i + I_i}{|t_i|}\right),
 \end{equation}
-gdzie $S_i$, $D_i$ i~$I_i$ to liczby podstawień, usunięć i~wstawień w~minimalnym ciągu edycji. Dla zdań
+gdzie $S_i$, $D_i$ i~$I_i$ to liczby podstawień, usunięć i~wstawień w~minimalnym ciągu edycji. Obcięcie wartości do~1 zapobiega zawyżaniu średniej przez pojedyncze nadmiarowe odpowiedzi. Dla zdań
 w~ten sam sposób liczono współczynnik błędów słownych (WER). Dla każdego modelu policzono też
 odsetek \emph{pomyłek wyłącznie diakrytycznych}, czyli błędnych odpowiedzi $E=\{i: p_i\neq t_i\}$,
 które po usunięciu znaków diakrytycznych zgadzają się ze wzorcem:
@@ -148,7 +148,7 @@ syntetycznego pisma odręcznego a~CER na skanach.
 %------------------------------------------------------------------------------
 \section{Wyniki}
 
-\textbf{Zbiór syntetyczny.} Najdokładniej odczytywał tekst \mbox{Qwen2.5-VL} ze średnim CER 0,059, niższym niż u kolejnych w~rankingu \mbox{DeepSeek-VL2} i~InternVL3, których przedziały ufności się pokrywają
+\textbf{Zbiór syntetyczny.} Najdokładniej odczytywał tekst \mbox{Qwen2.5-VL} ze średnim CER 0,059, ponad dwukrotnie niższym niż u kolejnych w~rankingu \mbox{DeepSeek-VL2} i~\mbox{InternVL3}, których przedziały ufności się pokrywają
 (tab.~\ref{tab:overall}). Za nimi znalazły się klasyczne silniki, a~najsłabiej wypadł \mbox{GOT-OCR2} (0,320).
 Każde narzędzie gorzej czytało pismo odręczne niż druk, najbardziej Tesseract i~EasyOCR, które czysty
 druk rozpoznawały niemal bezbłędnie.
@@ -164,10 +164,9 @@ druk rozpoznawały niemal bezbłędnie.
 Polskie znaki zwiększały błąd wszystkich modeli, istotnie u~sześciu z~siedmiu (rys.~\ref{fig:conditions}).
 Najwięcej traciły na nich \mbox{GOT-OCR2}, \mbox{DeepSeek-VL2}, PaddleOCR i~\mbox{InternVL3}, mniej \mbox{Qwen2.5-VL} i~EasyOCR,
 a~w~przypadku Tesseracta różnica nie była istotna. Długie słowa nie pogarszały wyniku żadnego narzędzia,
-a~w~InternVL3, \mbox{DeepSeek-VL2} i~PaddleOCR wręcz go poprawiały. Podobnie \mbox{Qwen2.5-VL}, \mbox{InternVL3}, PaddleOCR i~\mbox{GOT-OCR2} odczytywały zdania dokładniej niż pojedyncze słowa, natomiast EasyOCR radził sobie z~nimi gorzej.
+\mbox{a~w~InternVL3}, \mbox{DeepSeek-VL2} i~PaddleOCR wręcz go poprawiały. Podobnie \mbox{Qwen2.5-VL}, \mbox{InternVL3}, PaddleOCR i~\mbox{GOT-OCR2} odczytywały zdania dokładniej niż pojedyncze słowa, natomiast EasyOCR radził sobie z~nimi gorzej.
 Spośród zniekształceń najbardziej szkodziła niska rozdzielczość, która pogarszała wynik każdego
-narzędzia, zwłaszcza klasycznych silników. Rozmycie również utrudniało odczyt wszystkim modelom, a~najwięcej
-traciły na nim EasyOCR i~Tesseract. Szum i~obrót przeszkadzały właściwie tylko Tesseractowi, który na
+narzędzia, zwłaszcza klasycznych silników. Rozmycie również utrudniało odczyt wszystkim modelom, szczególnie EasyOCR i~Tesseractowi. Szum i~obrót przeszkadzały właściwie tylko Tesseractowi, który na
 zaszumionych obrazach mylił się prawie tak często jak przy niskiej rozdzielczości.
 
 \begin{figure}[H]
@@ -232,9 +231,7 @@ prawie taka sama jak na skanach. Poziom błędu trzeba jednak sprawdzić na praw
 
 \subsubsection*{Dostępność danych i kodu.}
 Generator odtwarzający zbiór syntetyczny z~ustalonym ziarnem, skrypty i~odpowiedzi modeli dla każdego obrazu
-udostępniono na licencji MIT
-w~repozytorium \url{https://github.com/anton-ovod/polish-ocr-benchmark}, a~skany PHCD można pobrać ze strony
-autorów zbioru.
+udostępniono na licencji MIT w~repozytorium projektu\footnote{\url{https://github.com/anton-ovod/polish-ocr-benchmark}}, a~skany PHCD można pobrać ze strony autorów zbioru.
 
 \bibliographystyle{splncs04}
 \bibliography{references}
