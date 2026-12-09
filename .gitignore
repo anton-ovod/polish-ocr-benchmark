@@ -12,6 +12,7 @@ research/data/
 *.xlsx
 info_ogolne.txt
 logs/
+*.DS_Store
 
 # LaTeX build files
 *.aux
