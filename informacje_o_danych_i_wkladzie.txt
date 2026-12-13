@@ -1,0 +1,33 @@
+Pochodzenie danych:
+
+W badaniu wykorzystano dwa zbiory danych (łącznie 4168 obrazów):
+
+1. Zbiór syntetyczny (2200 obrazów: druk i pismo odręczne)
+
+- Pochodzenie: zbiór przygotowany i wygenerowany przez autorów.
+- Źródło tekstów: powieść „Lalka” Bolesława Prusa,
+- Źródło czcionek: 15 czcionek drukowanych i 19 odręcznych z Google Fonts (https://fonts.google.com)
+- Narzędzie użyte do renderowania: biblioteka TextRecognitionDataGenerator - TRDG 1.8.0 (https://github.com/Belval/TextRecognitionDataGenerator)
+- Dostępność: Ze względu na rozmiar wygenerowane obrazy PNG nie zostały przesłane w całości w repozytorium. 
+
+2. Zbiór rzeczywisty - skany rękopisów PHCD
+
+- Pochodzenie: publiczna baza zewnętrzna Polish Handwritten Characters Database (PHCD / PHSF), opracowana na Politechnice Lubelskiej
+- Link do danych: https://cs.pollub.pl/phcd/
+- Zakres wykorzystanych danych: wszystkie 1968 skanów z podzbioru phsf/inwokacja/png (odręcznie przepisane cztery pierwsze wersy „Pana Tadeusza”), samodzielnie przeskalowanych do 2048 px.
+- Dostępność: Ze względu na rozmiar (~115 MB) oraz zewnętrzne pochodzenie skany nie zostały przesłane w całości; należy je pobrać ze strony autorów bazy PHCD podanej powyżej.
+
+Wkład własny autorów:
+
+Poniższe elementy badania, danych i oprogramowania zostały przygotowane samodzielnie
+przez autorów pracy:
+
+- Samodzielne zaprojektowanie i wygenerowanie polskiego zbioru syntetycznego 2200 obrazów, dobór i filtracja tekstu z „Lalki”, napisanie skryptów pobierających i automatycznie weryfikujących tablice znaków (cmap) czcionek Google Fonts pod kątem kompletu 18 polskich znaków diakrytycznych oraz napisanie generatora obrazów.
+
+- Samodzielne przygotowanie potoku wstępnego przetwarzania zbioru rzeczywistego PHCD:
+skrypt ujednolicający rozdzielczość 1968 skanów rękopisów i generujący etykiety wzorcowe.
+
+- Samodzielne napisanie kodu uruchamiającego modele i przeprowadzającego eksperymenty:
+moduł uruchamiający 7 narzędzi (3 modele wizyjno-językowe, GOT-OCR2 oraz 3 klasyczne silniki OCR - w tym samodzielnie dodane Tesseract i EasyOCR) w izolowanych środowiskach na Google Colab.
+
+- Przeprowadzenie pełnych obliczeń eksperymentalnych na karcie NVIDIA A100 (4168 obrazów x 7 modeli), jakościowa analiza błędów (w tym zdiagnozowanie przyczyny błędów diakrytycznych w słowniku PaddleOCR 2.9.1) oraz samodzielne opracowanie tekstu artykułu naukowego.
