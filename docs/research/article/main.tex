@@ -82,13 +82,14 @@ OCR. Dla modeli wizyjno-językowych, takich jak \mbox{Qwen2.5-VL}~\cite{bai2025q
 tylko jedną z~wielu umiejętności. Test OCRBench~\cite{liu2024ocrbench} pokazał, że ze zwykłym tekstem angielskim
 radzą sobie dobrze, ale pismo odręczne i~teksty w~innych językach sprawiają im wyraźnie więcej trudności.
 
-Żeby zbadać wpływ pojedynczych cech tekstu, potrzeba dużych, dokładnie opisanych zbiorów, a~ręczne ich
-przygotowanie jest drogie. Yılmaz i~in.~\cite{yilmaz2026} wygenerowali więc obrazy z~tekstem tureckim
-i~porównali na nich klasyczne silniki z~modelami wizyjno-językowymi. Kolejność modeli na obrazach
-syntetycznych była u~nich zbliżona do tej na danych rzeczywistych. Prace dotyczące polskiego skupiają się natomiast na piśmie odręcznym. Tokovarov
-i~in.~\cite{tokovarov2020} udostępnili bazę rękopisów PHCD, a~Idziak i~in.~\cite{idziak2021} opracowali system
-odczytujący odręczne fiszki \emph{Słownika języka polskiego XVII i~1. połowy XVIII wieku}, którego model
-rozpoznawania wstępnie uczono na syntetycznych obrazach polskich słów.
+Ręczne przygotowanie dużych zbiorów jest drogie, dlatego wpływ pojedynczych cech tekstu na rozpoznawanie
+bada się na obrazach syntetycznych. Na takich obrazach Yılmaz i~in.~\cite{yilmaz2026} porównują klasyczne
+silniki z~modelami wizyjno-językowymi dla języka tureckiego, a~narzędzia zajmują u~nich podobne miejsca jak
+na danych rzeczywistych. Prace o~rozpoznawaniu polskiego tekstu dotyczą głównie pisma odręcznego: Tokovarov
+i~in.~\cite{tokovarov2020} udostępniają bazę rękopisów PHCD, a~Idziak i~in.~\cite{idziak2021} przedstawiają
+system odczytujący odręczne fiszki \emph{Słownika języka polskiego XVII i~1. połowy XVIII wieku}, z~modelem
+wstępnie uczonym na syntetycznych obrazach polskich słów. Niniejsza praca łączy oba kierunki i~porównuje
+narzędzia zarówno na polskich obrazach syntetycznych, jak i~na skanach PHCD.
 
 %------------------------------------------------------------------------------
 \section{Materiał i metody}
